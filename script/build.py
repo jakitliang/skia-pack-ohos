@@ -1,6 +1,6 @@
 #! /usr/bin/env python3
 
-import common, os, shutil, subprocess, sys
+import common, os, subprocess, sys
 
 def main():
   os.chdir(os.path.join(os.path.dirname(__file__), os.pardir, 'skia'))
@@ -18,7 +18,9 @@ def main():
   isTvos = 'tvos' == target or 'tvosSim' == target
   isIosSim = 'iosSim' == target
   isTvosSim = 'tvosSim' == target
-  isMacos = 'macos' == target
+  # region Tencent Code
+  # isMacos = 'macos' == target
+  # endregion
 
   if build_type == 'Debug':
     args = ['is_debug=true']
@@ -27,11 +29,17 @@ def main():
 
   args += [
     'target_cpu="' + machine + '"',
+    # region Tencent Code
+    'skia_use_dng_sdk=false',
+    # endregion
     'skia_use_system_expat=false',
     'skia_use_system_libjpeg_turbo=false',
     'skia_use_system_libpng=false',
     'skia_use_system_libwebp=false',
-    'skia_use_system_zlib=false',
+    # region Tencent Code
+    # 'skia_use_system_zlib=false',
+    'skia_use_system_zlib=true',
+    # endregion
     'skia_use_sfntly=false',
     'skia_use_system_freetype2=false',
     'skia_use_system_harfbuzz=false',
@@ -40,16 +48,21 @@ def main():
     'skia_enable_skottie=true'
   ]
 
-  if isMacos or isIos or isTvos:
-    if isMacos:
-        args += ['skia_use_fonthost_mac=true']
+  # region Tencent Code
+  #if isMacos or isIos or isTvos:
+  #    if isMacos:
+  #        args += ['skia_use_fonthost_mac=true']
+  if 'macos' == target or isIos or isTvos:
+  # endregion
     args += ['extra_cflags_cc=["-frtti"]']
     args += ['skia_use_metal=true']
     if isIos:
       args += ['target_os="ios"']
       if isIosSim:
         args += ['ios_use_simulator=true']
-        args += ['extra_cflags=["-mios-simulator-version-min=12.0"]']
+        # region Tencent Code
+        # args += ['extra_cflags=["-mios-simulator-version-min=12.0"]']
+        # endregion
       else:
         args += ['ios_min_target="12.0"']
     else:
@@ -70,11 +83,26 @@ def main():
     if 'arm64' == machine:
         # TODO: use clang on all targets!
         args += [
+            # region Tencent Code
+            'skia_enable_fontmgr_ohos=true',
+            'skia_use_egl=true',
+            'skia_use_angle=true',
             'skia_gl_standard="gles"',
+            'skia_use_libwebp_decode=true',
+            #'skia_use_libwebp_encode=true',
+            #'skia_use_no_webp_encode=false',
+            'skia_use_libjpeg_turbo_decode=true',
+            #'skia_use_libjpeg_turbo_encode=true',
+            # endregion
             'extra_cflags_cc=["-fno-exceptions", "-fno-rtti", "-flax-vector-conversions=all", "-D_GLIBCXX_USE_CXX11_ABI=0"]',
             'cc="clang"',
             'cxx="clang++"',
+            # region Tencent Code
+            'is_component_build=true',
+            'is_ohos=true',
+            # endregion
         ]
+        # args += ['extra_ldflags=["-lc++"]']
     else:
         args += [
             'extra_cflags_cc=["-fno-exceptions", "-fno-rtti","-D_GLIBCXX_USE_CXX11_ABI=0"]',
@@ -86,14 +114,16 @@ def main():
       'skia_use_direct3d=true',
       'extra_cflags=["-DSK_FONT_HOST_USE_SYSTEM_SETTINGS"]',
     ]
-    if 'windows' == host:
-      clang_path = shutil.which('clang-cl.exe')
-      if not clang_path:
-        raise Exception("Please install LLVM from https://releases.llvm.org/, and make sure that clang-cl.exe is available in PATH")
-      args += [
-        'clang_win="' + os.path.dirname(os.path.dirname(clang_path)) + '"',
-        'is_trivial_abi=false',
-      ]
+    # region Tencent Code
+    #if 'windows' == host:
+    #    clang_path = shutil.which('clang-cl.exe')
+    #    if not clang_path:
+    #        raise Exception("Please install LLVM from https://releases.llvm.org/, and make sure that clang-cl.exe is available in PATH")
+    #    args += [
+    #        'clang_win="' + os.path.dirname(os.path.dirname(clang_path)) + '"',
+    #        'is_trivial_abi=false',
+    #        ]
+    # endregion
   elif 'android' == target:
     args += [
       'ndk="'+ ndk + '"'
@@ -116,6 +146,9 @@ def main():
         'skia_use_wuffs=true',
         'skia_use_lua=false',
         'skia_use_webgl=true',
+        # region Tencent Code
+        'skia_enable_fontmgr_ohos=true',
+        # endregion
         'skia_use_piex=false',
         'skia_use_system_libpng=false',
         'skia_use_system_freetype2=false',
@@ -124,25 +157,42 @@ def main():
         'skia_enable_tools=false',
         'skia_enable_fontmgr_custom_directory=false',
         'skia_enable_fontmgr_custom_embedded=true',
-        'skia_enable_fontmgr_custom_empty=true',
+        # region Tencent Code
+        # 'skia_enable_fontmgr_custom_empty=true',
+        'skia_enable_fontmgr_custom_empty=false',
+        # endregion
         'skia_use_webgl=true',
         'skia_gl_standard="webgl"',
         'skia_use_gl=true',
         'skia_enable_gpu=true',
         'skia_enable_svg=true', # other targets have this set in skia.gni
         'skia_use_expat=true',   # other targets have this set in skia.gni
-        'extra_cflags=["-DSK_SUPPORT_GPU=1", "-DSK_GL", "-DSK_DISABLE_LEGACY_SHADERCONTEXT", "-sSUPPORT_LONGJMP=wasm"]'
+        # region Tencent Code
+        # 'extra_cflags=["-DSK_SUPPORT_GPU=1", "-DSK_GL", "-DSK_DISABLE_LEGACY_SHADERCONTEXT", "-sSUPPORT_LONGJMP=wasm"]'
+        'extra_cflags=["-DSK_SUPPORT_GPU=1", "-DSK_GL", "-DSK_DISABLE_LEGACY_SHADERCONTEXT"]'
+        # endregion
     ]
 
   if 'linux' == host and 'arm64' == host_machine:
     tools_dir = 'tools'
     ninja = 'ninja-linux-arm64'
+  args += [
+      'skia_enable_skparagraph=true',
+      'skia_enable_skshaper=true',
+      'skia_enable_skunicode=true',
+      'skia_use_harfbuzz=true',
+  ]
+  print(f'mytag args ---> \n {args}')
 
   out = os.path.join('out', build_type + '-' + target + '-' + machine)
   gn = 'gn.exe' if 'windows' == host else 'gn'
   print([os.path.join('bin', gn), 'gen', out, '--args=' + ' '.join(args)])
   subprocess.check_call([os.path.join('bin', gn), 'gen', out, '--args=' + ' '.join(args)])
-  subprocess.check_call([os.path.join('..', tools_dir, ninja), '-C', out, 'skia', 'modules'])
+  # region Tencent Code
+  #subprocess.check_call([os.path.join('..', tools_dir, ninja), '-C', out, 'skia', 'modules'])
+
+  subprocess.check_call([os.path.join('..', tools_dir, ninja), '-C', out, 'skia', 'modules', '-v', '-dkeeprsp'])
+  # endregion
 
   return 0
 

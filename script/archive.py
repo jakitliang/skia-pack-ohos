@@ -44,9 +44,13 @@ def main():
     'modules/skcms/*.h',
     'modules/skunicode/include/*.h',
     'modules/skunicode/src/*.h',
+    'modules/jsonreader/*.h',
     'src/base/*.h',
     'src/core/*.h',
-    'src/gpu/ganesh/gl/*.h',
+    # region Tencent Code
+    # 'src/gpu/ganesh/gl/*.h',
+    'src/gpu/gl/*.h',
+    # endregion
     'src/utils/*.h',
     'third_party/externals/angle2/LICENSE',
     'third_party/externals/angle2/include/**/*',
