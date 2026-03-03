@@ -2,24 +2,25 @@
 
 import common, os, re, subprocess, sys, time
 
-def checkout_skia(commit):
+def checkout_skia(ref, skia_repo_url='https://github.com/JetBrains/skia.git'):
   # Clone Skia
 
   if os.path.exists("skia"):
-    print("> Fetching {}".format(commit))
+    print("> Fetching {}".format(ref))
     os.chdir("skia")
+    subprocess.check_call(["git", "remote", "set-url", "origin", skia_repo_url])
+    subprocess.check_call(["git", "fetch", "origin"])
     subprocess.check_call(["git", "reset", "--hard"])
     subprocess.check_call(["git", "clean", "-d", "-f"])
-    subprocess.check_call(["git", "fetch", "origin"])
   else:
-    print("> Cloning")
-    subprocess.check_call(["git", "clone", "--config", "core.autocrlf=input", "https://github.com/JetBrains/skia.git", "--quiet"])
+    print("> Cloning from {}".format(skia_repo_url))
+    subprocess.check_call(["git", "clone", "--config", "core.autocrlf=input", skia_repo_url, "skia", "--quiet"])
     os.chdir("skia")
     subprocess.check_call(["git", "fetch", "origin"])
 
-  # Checkout commit
-  print("> Checking out", commit)
-  subprocess.check_call(["git", "-c", "advice.detachedHead=false", "checkout", commit])
+  # Checkout ref (commit / branch / tag)
+  print("> Checking out", ref)
+  subprocess.check_call(["git", "-c", "advice.detachedHead=false", "checkout", ref])
 
 def git_sync_with_retries(max_retries=3, backoff_seconds=5):
     attempt = 0
@@ -49,18 +50,22 @@ def main():
   os.chdir(os.path.join(os.path.dirname(__file__), os.pardir))
 
   parser = common.create_parser(True)
+  parser.add_argument('--skia-repo', default='', metavar='URL',
+                      help='Custom skia git URL (e.g. https://github.com/JetBrains/skia.git). If not set, uses https://github.com/JetBrains/skia.git')
   args = parser.parse_args()
+
+  skia_repo_url = args.skia_repo.strip() or 'https://github.com/JetBrains/skia.git'
 
   # Clone depot_tools
   if not os.path.exists("depot_tools"):
     subprocess.check_call(["git", "clone", "--config", "core.autocrlf=input", "https://chromium.googlesource.com/chromium/tools/depot_tools.git", "depot_tools"])
 
   match = re.match('(m\\d+)(?:-([0-9a-f]+)(?:-([1-9][0-9]*))?)?', args.version)
-  if not match:
-    raise Exception('Expected --version "m<ver>-<sha>", got "' + args.version + '"')
-
-  commit = match.group(2)
-  checkout_skia(commit)
+  if match:
+    ref = match.group(2)   # commit sha from m132-a00c390e98-1
+  else:
+    ref = args.version     # custom ref: branch, tag, or full commit
+  checkout_skia(ref, skia_repo_url)
 
   # git deps
   print("> Running tools/git-sync-deps")
