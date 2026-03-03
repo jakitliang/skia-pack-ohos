@@ -102,9 +102,11 @@ config("ohos_compiler_config") {
     #"-licu",
     "-lskcms",
     #"-lpng",
-    #"-ldng_sdk",
+    "-ldng_sdk", // For static lib
     "-lsksg",
     "-lskshaper",
+    "-lskresources", // For static lib
+    "-lzlib", // For static lib
     "-Wl,--no-whole-archive"
    
    #总30M：本身14MB;lskunicode 11MB;icu 4MB

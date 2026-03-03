@@ -11,6 +11,8 @@ def create_parser(version_required=False):
   parser.add_argument('--machine')
   parser.add_argument('--ndk')
   parser.add_argument('--target')
+  parser.add_argument('--component-build', action='store_true',
+                      help='构建动态库 (is_component_build=true)，默认构建静态库')
   return parser
 
 def host():
@@ -48,6 +50,11 @@ def build_type():
   parser = create_parser()
   (args, _) = parser.parse_known_args()
   return args.build_type
+
+def component_build():
+  parser = create_parser()
+  (args, _) = parser.parse_known_args()
+  return args.component_build
 
 def classifier():
   parser = create_parser()

@@ -11,6 +11,7 @@ def main():
   host_machine = common.host_machine()
   target = common.target()
   ndk = common.ndk()
+  is_component = common.component_build()
 
   tools_dir = "depot_tools"
   ninja = 'ninja.bat' if 'windows' == host else 'ninja'
@@ -29,6 +30,7 @@ def main():
 
   args += [
     'target_cpu="' + machine + '"',
+    'is_component_build=' + ('true' if is_component else 'false'),  # 默认静态库，加 --component-build 为动态库
     # region Tencent Code
     'skia_use_dng_sdk=false',
     # endregion
@@ -85,6 +87,8 @@ def main():
         args += [
             # region Tencent Code
             'skia_enable_fontmgr_ohos=true',
+            'skia_use_system_zlib=false',  # OHOS 下自编 zlib，out 中产出 libzlib.a
+            'skia_use_dng_sdk=true',  # DNG/RAW 解码，需配合 skia_use_piex（Linux 默认 true）
             'skia_use_egl=true',
             'skia_use_angle=true',
             'skia_gl_standard="gles"',
@@ -98,7 +102,7 @@ def main():
             'cc="clang"',
             'cxx="clang++"',
             # region Tencent Code
-            'is_component_build=true',
+            # is_component_build 已在上方统一设为 false（静态库）
             'is_ohos=true',
             # endregion
         ]
