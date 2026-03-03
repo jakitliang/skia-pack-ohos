@@ -87,8 +87,8 @@ def main():
         args += [
             # region Tencent Code
             'skia_enable_fontmgr_ohos=true',
-            'skia_use_system_zlib=false',  # OHOS 下自编 zlib，out 中产出 libzlib.a
-            'skia_use_dng_sdk=true',  # DNG/RAW 解码，需配合 skia_use_piex（Linux 默认 true）
+            #'skia_use_system_zlib=false',  # OHOS 下自编 zlib，out 中产出 libzlib.a
+            #'skia_use_dng_sdk=true',  # DNG/RAW 解码，需配合 skia_use_piex（Linux 默认 true）
             'skia_use_egl=true',
             'skia_use_angle=true',
             'skia_gl_standard="gles"',

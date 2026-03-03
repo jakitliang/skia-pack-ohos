@@ -33,9 +33,13 @@ python3 script/archive.py --version SKIA_VERSION --build-type Debug
 
 ### OHOS-specific
 
-For OHOS, you need copying `ohos.gni.example` to `ohos.gni` first.
+For OHOS, you need copying `ohos.gni.example` to skia's directory.
 
-Change its configuration depneds on your environment.
+```shell
+cp build_overrides/ohos.gni.example skia/build_overrides/ohos.gni
+```
+
+Then edit `ohos.gni` configuration depneds on what you want.
 
 ### Windows-specific
 
