@@ -18,6 +18,10 @@ def main():
   machine = common.machine()
   target = common.target()
   classifier = common.classifier()
+
+  isOhos = 'ohos' == target
+  target = 'linux' if target == 'ohos' else target
+
   out_bin = 'out/' + build_type + '-' + target + '-' + machine
 
   globs = [
@@ -77,6 +81,9 @@ def main():
     'third_party/externals/zlib/*.h',
     "third_party/icu/*.h"
   ]
+
+  if isOhos:
+    globs.append('src/gpu/ganesh/gl/*.h')
 
   dist = 'Skia-' + version + '-' + target + '-' + build_type + '-' + machine + classifier + '.zip'
   print('> Writing', dist)
