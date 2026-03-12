@@ -20,7 +20,6 @@ def main():
   classifier = common.classifier()
 
   isOhos = 'ohos' == target
-  target = 'linux' if target == 'ohos' else target
 
   out_bin = 'out/' + build_type + '-' + target + '-' + machine
 

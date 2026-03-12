@@ -3,3 +3,4 @@
 *.zip
 __pycache__
 /build_overrides/ohos.gni
+.DS_Store

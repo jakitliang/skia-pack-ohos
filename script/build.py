@@ -20,12 +20,10 @@ def main():
   isIosSim = 'iosSim' == target
   isTvosSim = 'tvosSim' == target
   isOhos = 'ohos' == target
-  isLinux = 'linux' == target or 'ohos' == target
+  isLinux = 'linux' == target
   # region Tencent Code
   # isMacos = 'macos' == target
   # endregion
-
-  target = 'linux' if target == 'ohos' else target
 
   if build_type == 'Debug':
     args = ['is_debug=true']
@@ -85,71 +83,70 @@ def main():
           args += ['extra_cflags=["-stdlib=libc++"]']
         else:
           args += ['extra_cflags=["-stdlib=libc++", "-mmacosx-version-min=10.13"]']
-  elif 'linux' == target:
-    if isOhos:
-      if 'arm64' == machine:
-        # TODO: use clang on all targets!
-        args += [
-          # region Tencent Code
-          'skia_enable_fontmgr_ohos=true',
-          #'skia_use_system_zlib=false',  # OHOS 下自编 zlib，out 中产出 libzlib.a
-          #'skia_use_dng_sdk=true',  # DNG/RAW 解码，需配合 skia_use_piex（Linux 默认 true）
-          'skia_use_egl=true',
-          'skia_use_angle=true',
-          'skia_gl_standard="gles"',
-          'skia_use_libwebp_decode=true',
-          #'skia_use_libwebp_encode=true',
-          #'skia_use_no_webp_encode=false',
-          'skia_use_libjpeg_turbo_decode=true',
-          #'skia_use_libjpeg_turbo_encode=true',
-          # endregion
-          'extra_cflags_cc=["-fno-exceptions", "-fno-rtti", "-flax-vector-conversions=all", "-D_GLIBCXX_USE_CXX11_ABI=0"]',
-          'cc="clang"',
-          'cxx="clang++"',
-          # region Tencent Code
-          # is_component_build 已在上方统一设为 false（静态库）
-          'is_ohos=true',
-          # endregion
-        ]
-        # args += ['extra_ldflags=["-lc++"]']
-      else:
-        args += [
-          # region Tencent Code
-          'skia_enable_fontmgr_ohos=true',
-          #'skia_use_system_zlib=false',  # OHOS 下自编 zlib，out 中产出 libzlib.a
-          #'skia_use_dng_sdk=true',  # DNG/RAW 解码，需配合 skia_use_piex（Linux 默认 true）
-          'skia_use_egl=true',
-          'skia_use_angle=true',
-          'skia_gl_standard="gles"',
-          'skia_use_libwebp_decode=true',
-          #'skia_use_libwebp_encode=true',
-          #'skia_use_no_webp_encode=false',
-          'skia_use_libjpeg_turbo_decode=true',
-          #'skia_use_libjpeg_turbo_encode=true',
-          # endregion
-          'extra_cflags_cc=["-fno-exceptions", "-fno-rtti", "-flax-vector-conversions=all", "-D_GLIBCXX_USE_CXX11_ABI=0"]',
-          'cc="clang"',
-          'cxx="clang++"',
-          # region Tencent Code
-          # is_component_build 已在上方统一设为 false（静态库）
-          'is_ohos=true',
-          # endregion
-        ]
+  elif 'ohos' == target:
+    if 'arm64' == machine:
+      # TODO: use clang on all targets!
+      args += [
+        # region Tencent Code
+        'skia_enable_fontmgr_ohos=true',
+        #'skia_use_system_zlib=false',  # OHOS standalone zlib
+        #'skia_use_dng_sdk=true',  # DNG/RAW profession format support, needs skia_use_piex (Linux: true)
+        'skia_use_egl=true',
+        'skia_use_angle=true',
+        'skia_gl_standard="gles"',
+        'skia_use_libwebp_decode=true',
+        #'skia_use_libwebp_encode=true',
+        #'skia_use_no_webp_encode=false',
+        'skia_use_libjpeg_turbo_decode=true',
+        #'skia_use_libjpeg_turbo_encode=true',
+        # endregion
+        'extra_cflags_cc=["-fno-exceptions", "-fno-rtti", "-flax-vector-conversions=all", "-D_GLIBCXX_USE_CXX11_ABI=0"]',
+        'cc="clang"',
+        'cxx="clang++"',
+        # region Tencent Code
+        # is_component_build # if dynamic build, set to true
+        'is_ohos=true',
+        # endregion
+      ]
+      # args += ['extra_ldflags=["-lc++"]']
     else:
-      if 'arm64' == machine:
-        # TODO: use clang on all targets!
-        args += [
-            'skia_gl_standard="gles"',
-            'extra_cflags_cc=["-fno-exceptions", "-fno-rtti", "-flax-vector-conversions=all", "-D_GLIBCXX_USE_CXX11_ABI=0"]',
-            'cc="clang"',
-            'cxx="clang++"',
-        ]
-      else:
-        args += [
-            'extra_cflags_cc=["-fno-exceptions", "-fno-rtti","-D_GLIBCXX_USE_CXX11_ABI=0"]',
-            'cc="gcc-9"',
-            'cxx="g++-9"',
-        ]
+      args += [
+        # region Tencent Code
+        'skia_enable_fontmgr_ohos=true',
+        #'skia_use_system_zlib=false',  # OHOS standalone zlib
+        #'skia_use_dng_sdk=true',  # DNG/RAW profession format support, needs skia_use_piex (Linux: true)
+        'skia_use_egl=true',
+        'skia_use_angle=true',
+        'skia_gl_standard="gles"',
+        'skia_use_libwebp_decode=true',
+        #'skia_use_libwebp_encode=true',
+        #'skia_use_no_webp_encode=false',
+        'skia_use_libjpeg_turbo_decode=true',
+        #'skia_use_libjpeg_turbo_encode=true',
+        # endregion
+        'extra_cflags_cc=["-fno-exceptions", "-fno-rtti", "-flax-vector-conversions=all", "-D_GLIBCXX_USE_CXX11_ABI=0"]',
+        'cc="clang"',
+        'cxx="clang++"',
+        # region Tencent Code
+        # is_component_build # if dynamic build, set to true
+        'is_ohos=true',
+        # endregion
+      ]
+  elif 'linux' == target:
+    if 'arm64' == machine:
+      # TODO: use clang on all targets!
+      args += [
+          'skia_gl_standard="gles"',
+          'extra_cflags_cc=["-fno-exceptions", "-fno-rtti", "-flax-vector-conversions=all", "-D_GLIBCXX_USE_CXX11_ABI=0"]',
+          'cc="clang"',
+          'cxx="clang++"',
+      ]
+    else:
+      args += [
+          'extra_cflags_cc=["-fno-exceptions", "-fno-rtti","-D_GLIBCXX_USE_CXX11_ABI=0"]',
+          'cc="gcc-9"',
+          'cxx="g++-9"',
+      ]
   elif 'windows' == target:
     args += [
       'skia_use_direct3d=true',
