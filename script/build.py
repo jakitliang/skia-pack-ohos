@@ -84,11 +84,18 @@ def main():
         else:
           args += ['extra_cflags=["-stdlib=libc++", "-mmacosx-version-min=10.13"]']
   elif 'ohos' == target:
+    ohos_font_args = [
+      'skia_use_freetype=true',
+      'skia_use_fontconfig=false',
+      'skia_enable_fontmgr_ohos=true',
+      'skia_enable_fontmgr_custom_directory=true',
+      'skia_enable_fontmgr_custom_empty=false',
+    ]
+
     if 'arm64' == machine:
       # TODO: use clang on all targets!
       args += [
         # region Tencent Code
-        'skia_enable_fontmgr_ohos=true',
         #'skia_use_system_zlib=false',  # OHOS standalone zlib
         #'skia_use_dng_sdk=true',  # DNG/RAW profession format support, needs skia_use_piex (Linux: true)
         'skia_use_egl=true',
@@ -107,12 +114,11 @@ def main():
         # is_component_build # if dynamic build, set to true
         'is_ohos=true',
         # endregion
-      ]
+      ] + ohos_font_args
       # args += ['extra_ldflags=["-lc++"]']
     else:
       args += [
         # region Tencent Code
-        'skia_enable_fontmgr_ohos=true',
         #'skia_use_system_zlib=false',  # OHOS standalone zlib
         #'skia_use_dng_sdk=true',  # DNG/RAW profession format support, needs skia_use_piex (Linux: true)
         'skia_use_egl=true',
@@ -131,7 +137,7 @@ def main():
         # is_component_build # if dynamic build, set to true
         'is_ohos=true',
         # endregion
-      ]
+      ] + ohos_font_args
   elif 'linux' == target:
     if 'arm64' == machine:
       # TODO: use clang on all targets!
@@ -184,9 +190,6 @@ def main():
         'skia_use_wuffs=true',
         'skia_use_lua=false',
         'skia_use_webgl=true',
-        # region Tencent Code
-        'skia_enable_fontmgr_ohos=true',
-        # endregion
         'skia_use_piex=false',
         'skia_use_system_libpng=false',
         'skia_use_system_freetype2=false',
