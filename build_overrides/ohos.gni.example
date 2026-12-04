@@ -15,23 +15,5 @@
 # limitations under the License.
 #/
 
-# ohos sdk path
+# Directory containing the SDK's native/ directory.
 ohos_sdk_root = "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony"
-
-#ohos_sysroot = "$ohos_sdk_root/linux/native/sysroot"
-#ohos_sysroot_header = "$ohos_sysroot/usr/include"
-#ohos_sysroot_lib = "$ohos_sysroot/usr/lib"
-#ohos_llvm = "$ohos_sdk_root/linux/native/llvm"
-#ohos_clang = "$ohos_llvm/bin/clang"
-#ohos_clangxx = "$ohos_llvm/bin/clang++"
-#ohos_ar = "$ohos_llvm/bin/llvm-ar"
-
-
-ohos_sysroot = "$ohos_sdk_root/native/sysroot"
-ohos_sysroot_header = "$ohos_sysroot/usr/include"
-ohos_sysroot_lib = "$ohos_sysroot/usr/lib"
-ohos_llvm = "$ohos_sdk_root/native/llvm"
-ohos_clang = "$ohos_llvm/bin/clang"
-ohos_clangxx = "$ohos_llvm/bin/clang++"
-ohos_ar = "$ohos_llvm/bin/llvm-ar"
-

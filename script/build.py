@@ -91,6 +91,7 @@ def main():
       'skia_enable_fontmgr_custom_directory=true',
       'skia_enable_fontmgr_custom_empty=false',
     ]
+    args += ['target_os="ohos"']
 
     if 'arm64' == machine:
       # TODO: use clang on all targets!
@@ -112,7 +113,6 @@ def main():
         'cxx="clang++"',
         # region Tencent Code
         # is_component_build # if dynamic build, set to true
-        'is_ohos=true',
         # endregion
       ] + ohos_font_args
       # args += ['extra_ldflags=["-lc++"]']
@@ -135,7 +135,6 @@ def main():
         'cxx="clang++"',
         # region Tencent Code
         # is_component_build # if dynamic build, set to true
-        'is_ohos=true',
         # endregion
       ] + ohos_font_args
   elif 'linux' == target:
@@ -229,11 +228,10 @@ def main():
   gn = 'gn.exe' if 'windows' == host else 'gn'
   print([os.path.join('bin', gn), 'gen', out, '--args=' + ' '.join(args)])
   subprocess.check_call([os.path.join('bin', gn), 'gen', out, '--args=' + ' '.join(args)])
-  # region Tencent Code
-  #subprocess.check_call([os.path.join('..', tools_dir, ninja), '-C', out, 'skia', 'modules'])
-
-  subprocess.check_call([os.path.join('..', tools_dir, ninja), '-C', out, 'skia', 'modules', '-v', '-dkeeprsp'])
-  # endregion
+  ninja_path = os.path.join('..', tools_dir, ninja)
+  if host == 'macos' and isOhos:
+    ninja_path = os.path.join('third_party', 'ninja', 'ninja')
+  subprocess.check_call([ninja_path, '-C', out, 'skia', 'modules', '-v', '-dkeeprsp'])
 
   return 0
 
